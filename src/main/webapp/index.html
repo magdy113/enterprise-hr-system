@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Enterprise HR System</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1000px; margin: auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        h1 { color: #1e3a8a; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        input, select, button { padding: 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 14px; }
+        button { background: #1e3a8a; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background: #1d4ed8; }
+        .btn-del { background: #dc2626; padding: 6px 10px; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; color: #475569; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Enterprise HR Management System</h1>
+
+    <h3>Add New Employee</h3>
+    <div class="form-grid">
+        <input type="text" id="fullName" placeholder="Full Name" required>
+        <input type="email" id="email" placeholder="Email Address" required>
+        <input type="text" id="jobTitle" placeholder="Job Title" required>
+        <input type="number" id="salary" placeholder="Salary (EGP)" required>
+        <select id="deptSelect"></select>
+        <button onclick="addEmployee()">+ Add Employee</button>
+    </div>
+
+    <h3>Employees Directory</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Job Title</th>
+                <th>Department</th>
+                <th>Salary</th>
+                <th>Hire Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="empTable"></tbody>
+    </table>
+</div>
+
+<script>
+    const API_BASE = '/hr-system/api/hr';
+
+    async function loadDepartments() {
+        const res = await fetch(`${API_BASE}/departments`);
+        const depts = await res.json();
+        const select = document.getElementById('deptSelect');
+        select.innerHTML = depts.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+    }
+
+    async function loadEmployees() {
+        const res = await fetch(`${API_BASE}/employees`);
+        const emps = await res.json();
+        const tbody = document.getElementById('empTable');
+        tbody.innerHTML = emps.map(e => `
+            <tr>
+                <td>${e.id}</td>
+                <td><strong>${e.fullName}</strong><br><small>${e.email}</small></td>
+                <td>${e.jobTitle}</td>
+                <td>${e.department ? e.department.name : '-'}</td>
+                <td>${e.salary} EGP</td>
+                <td>${e.hireDate}</td>
+                <td><button class="btn-del" onclick="deleteEmployee(${e.id})">Delete</button></td>
+            </tr>
+        `).join('');
+    }
+
+    async function addEmployee() {
+        const payload = {
+            fullName: document.getElementById('fullName').value,
+            email: document.getElementById('email').value,
+            jobTitle: document.getElementById('jobTitle').value,
+            salary: document.getElementById('salary').value,
+            deptId: document.getElementById('deptSelect').value
+        };
+        const res = await fetch(`${API_BASE}/employees`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+            document.getElementById('fullName').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('jobTitle').value = '';
+            document.getElementById('salary').value = '';
+            loadEmployees();
+        } else {
+            alert('Error saving employee. Check console/logs.');
+        }
+    }
+
+    async function deleteEmployee(id) {
+        if (!confirm('Delete this employee?')) return;
+        await fetch(`${API_BASE}/employees/${id}`, { method: 'DELETE' });
+        loadEmployees();
+    }
+
+    loadDepartments();
+    loadEmployees();
+</script>
+</body>
+</html>

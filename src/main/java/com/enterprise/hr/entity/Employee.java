@@ -1,0 +1,62 @@
+package com.enterprise.hr.entity;
+
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "EMPLOYEES")
+public class Employee {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "EMP_ID")
+    private Long id;
+
+    @Column(name = "FULL_NAME", nullable = false)
+    private String fullName;
+
+    @Column(name = "EMAIL", nullable = false, unique = true)
+    private String email;
+
+    @Column(name = "JOB_TITLE", nullable = false)
+    private String jobTitle;
+
+    @Column(name = "SALARY", nullable = false)
+    private BigDecimal salary;
+
+    @Column(name = "HIRE_DATE")
+    private LocalDate hireDate = LocalDate.now();
+
+    @Column(name = "STATUS")
+    private String status = "ACTIVE";
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "DEPT_ID")
+    private Department department;
+
+    // Getters and Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getFullName() { return fullName; }
+    public void setFullName(String fullName) { this.fullName = fullName; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+
+    public String getJobTitle() { return jobTitle; }
+    public void setJobTitle(String jobTitle) { this.jobTitle = jobTitle; }
+
+    public BigDecimal getSalary() { return salary; }
+    public void setSalary(BigDecimal salary) { this.salary = salary; }
+
+    public LocalDate getHireDate() { return hireDate; }
+    public void setHireDate(LocalDate hireDate) { this.hireDate = hireDate; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public Department getDepartment() { return department; }
+    public void setDepartment(Department department) { this.department = department; }
+}
