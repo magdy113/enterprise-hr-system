@@ -2,66 +2,97 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Enterprise HR System</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .login-card { background: #fff; padding: 35px; border-radius: 10px; width: 340px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-        h2 { color: #1e3a8a; margin-top: 0; text-align: center; }
-        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
-        button { width: 100%; padding: 12px; background: #1e3a8a; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 15px; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #0f172a; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-card { background: #ffffff; padding: 36px; border-radius: 12px; width: 360px; box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
+        h2 { color: #1e3a8a; margin: 0 0 8px 0; text-align: center; font-size: 24px; }
+        p.subtitle { color: #64748b; text-align: center; margin: 0 0 24px 0; font-size: 13px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+        input { width: 100%; padding: 12px; margin-bottom: 16px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+        input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+        button { width: 100%; padding: 12px; background: #1e3a8a; color: #ffffff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 15px; transition: background 0.2s; }
         button:hover { background: #1d4ed8; }
-        .error { color: #dc2626; font-size: 13px; text-align: center; margin-top: 10px; display: none; }
+        button:disabled { background: #94a3b8; cursor: not-allowed; }
+        .error { color: #b91c1c; background: #fee2e2; border: 1px solid #fecaca; font-size: 13px; text-align: center; margin-top: 14px; padding: 10px; border-radius: 6px; display: none; }
     </style>
 </head>
 <body>
+
 <div class="login-card">
-    <h2>HR System Login</h2>
-    <input type="text" id="username" placeholder="Username " required>
-    <input type="password" id="password" placeholder="Password " required>
-    <button onclick="doLogin()">Sign In</button>
+    <h2>Enterprise HR</h2>
+    <p class="subtitle">Sign in to access your portal</p>
+
+    <form id="loginForm">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+        <button type="submit" id="loginBtn">Sign In</button>
+    </form>
+
     <div id="errorMsg" class="error"></div>
 </div>
 
 <script>
-    if (sessionStorage.getItem('hrUser')) {
-    // السيرفر هيتحقق من السيشن ولو شغالة هينقله أوتوماتيك
-}
-if (res.ok) {
-            const data = await res.json();
-            sessionStorage.setItem('hrUser', JSON.stringify(data));
+    const basePath = window.location.pathname.startsWith('/hr-system') ? '/hr-system' : '';
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    const errorDiv = document.getElementById('errorMsg');
 
-            // التوجيه حسب الدور
-            if (data.role === 'SYSTEM_ADMIN' || data.role === 'HR_OFFICER' || data.role === 'PAYROLL_FINANCE') {
-                window.location.href = '/hr-admin.html';
-            } else if (data.role === 'LINE_MANAGER') {
-                window.location.href = '/manager-portal.html';
-            } else {
-                window.location.href = '/employee-portal.html';
-            }
-        }
-    async function doLogin() {
-        const username = document.getElementById('username').value;
+    loginForm.addEventListener('submit', async function (event) {
+        event.preventDefault(); // منع إعادة تحميل الصفحة الافتراضية
+
+        const username = document.getElementById('username').value.trim();
         const password = document.getElementById('password').value;
-        const errorDiv = document.getElementById('errorMsg');
+
         errorDiv.style.display = 'none';
+        loginBtn.disabled = true;
+        loginBtn.innerText = 'Signing in...';
 
-        const res = await fetch('/api/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, password })
-        });
+        try {
+            const response = await fetch(`${basePath}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username, password: password })
+            });
 
-        if (res.ok) {
-            const data = await res.json();
-            // حفظ بيانات اليوزر في المتصفح والانتقال للداشبورد
-            sessionStorage.setItem('hrUser', JSON.stringify(data));
-            window.location.href = 'dashboard.html';
-        } else {
-            const err = await res.json();
-            errorDiv.innerText = err.message || 'Login failed';
-            errorDiv.style.display = 'block';
+            if (response.ok) {
+                const data = await response.json();
+                sessionStorage.setItem('hrUser', JSON.stringify(data));
+
+                if (data.role === 'SYSTEM_ADMIN' || data.role === 'HR_OFFICER' || data.role === 'PAYROLL_FINANCE') {
+                    window.location.href = `${basePath}/hr-admin.html`;
+                } else if (data.role === 'LINE_MANAGER') {
+                    window.location.href = `${basePath}/manager-portal.html`;
+                } else {
+                    window.location.href = `${basePath}/employee-portal.html`;
+                }
+            } else {
+                let message = `Login failed (Error ${response.status})`;
+                try {
+                    const errData = await response.json();
+                    if (errData.message) message = errData.message;
+                } catch (e) {}
+                showError(message);
+            }
+        } catch (err) {
+            showError('Cannot connect to server: ' + err.message);
+        } finally {
+            loginBtn.disabled = false;
+            loginBtn.innerText = 'Sign In';
         }
+    });
+
+    function showError(msg) {
+        errorDiv.innerText = msg;
+        errorDiv.style.display = 'block';
     }
 </script>
+
 </body>
 </html>
