@@ -1,5 +1,6 @@
 package com.enterprise.hr.config;
 
+import com.enterprise.hr.entity.AppUser;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,31 +20,48 @@ public class AuthSessionFilter implements Filter {
 
         String path = request.getRequestURI();
         HttpSession session = request.getSession(false);
-        boolean isLoggedIn = (session != null && session.getAttribute("LOGGED_USER") != null);
+        AppUser user = (session != null) ? (AppUser) session.getAttribute("LOGGED_USER") : null;
 
-        // المسارات المسموحة بدون تسجيل دخول (صفحة اللوجن و API تسجيل الدخول)
         boolean isLoginPage = path.endsWith("/login.html");
         boolean isAuthApi = path.contains("/api/auth/login");
 
-        if (isLoggedIn) {
-            // لو عامل لوجن وحاول يفتح صفحة اللوجن أو الروت، يروح للداشبورد
+        if (user != null) {
+            String role = user.getRole();
+            String homePage = getHomePageForRole(role);
+
+            // 1. لو فتح الروت أو صفحة اللوجن وهو مسجل دخول، وديه لبوابته الخاصة
             if (isLoginPage || path.equals("/")) {
-                response.sendRedirect("/dashboard.html");
+                response.sendRedirect(homePage);
                 return;
             }
-            // لو طالب أي صفحة أو API تاني، يعدي عادي والسيشن تتجدد 20 دقيقة
+
+            // 2. منع الدخول على بوابات غير مصرح بها حسب الدور
+            if (path.endsWith("/hr-admin.html") && !role.equals("SYSTEM_ADMIN") && !role.equals("HR_OFFICER") && !role.equals("PAYROLL_FINANCE")) {
+                response.sendRedirect(homePage);
+                return;
+            }
+            if (path.endsWith("/manager-portal.html") && !role.equals("LINE_MANAGER") && !role.equals("SYSTEM_ADMIN")) {
+                response.sendRedirect(homePage);
+                return;
+            }
+
             chain.doFilter(req, res);
         } else {
-            // لو مش عامل لوجن أو الـ 20 دقيقة خلصت
             if (isLoginPage || isAuthApi) {
                 chain.doFilter(req, res);
             } else if (path.startsWith("/api/")) {
-                // لو طلب API من غير سيشن يرجع 401
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             } else {
-                // أي رابط تاني في المتصفح يوديه على login.html فوراً
                 response.sendRedirect("/login.html");
             }
         }
+    }
+
+    private String getHomePageForRole(String role) {
+        return switch (role) {
+            case "SYSTEM_ADMIN", "HR_OFFICER", "PAYROLL_FINANCE" -> "/hr-admin.html";
+            case "LINE_MANAGER" -> "/manager-portal.html";
+            default -> "/employee-portal.html"; // EMPLOYEE
+        };
     }
 }

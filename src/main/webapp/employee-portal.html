@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Self-Service Portal</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 900px; margin: auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; background: #0f766e; color: #fff; padding: 14px 20px; border-radius: 8px; margin-bottom: 20px; }
+        .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; margin-bottom: 20px; }
+        .btn-logout { background: #ef4444; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        h2 { color: #0f766e; margin-top: 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="topbar">
+        <div><strong>Employee Self-Service (ESS)</strong> | <span id="userInfo"></span></div>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="card">
+        <h2>My Profile & Employment Summary</h2>
+        <div id="profileDetails">Loading your profile...</div>
+    </div>
+
+    <div class="card">
+        <h2>Quick Actions (Coming in Phase 2)</h2>
+        <p>• Request Annual / Sick Leave</p>
+        <p>• Daily Attendance Check-in / Check-out</p>
+        <p>• Download Monthly Payslips</p>
+    </div>
+</div>
+
+<script>
+    const rawUser = sessionStorage.getItem('hrUser');
+    if (!rawUser) window.location.href = '/login.html';
+    const currentUser = JSON.parse(rawUser);
+    document.getElementById('userInfo').innerText = currentUser.fullName;
+
+    async function logout() {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        sessionStorage.removeItem('hrUser');
+        window.location.href = '/login.html';
+    }
+
+    async function loadMyProfile() {
+        const res = await fetch(`/api/hr/employees/${currentUser.empId}`, {
+            headers: { 'X-User-Role': currentUser.role, 'X-Username': currentUser.username }
+        });
+        if (res.status === 401) { logout(); return; }
+        if (res.ok) {
+            const emp = await res.json();
+            document.getElementById('profileDetails').innerHTML = `
+                <p><strong>Full Name:</strong> ${emp.fullName}</p>
+                <p><strong>Job Title:</strong> ${emp.jobTitle}</p>
+                <p><strong>Department:</strong> ${emp.department ? emp.department.name : '-'}</p>
+                <p><strong>Email:</strong> ${emp.email}</p>
+                <p><strong>Hire Date:</strong> ${emp.hireDate}</p>
+                <p><strong>Basic Salary:</strong> ${emp.salary} EGP</p>
+            `;
+        }
+    }
+    loadMyProfile();
+</script>
+</body>
+</html>

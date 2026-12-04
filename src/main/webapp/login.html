@@ -26,6 +26,19 @@
     if (sessionStorage.getItem('hrUser')) {
     // السيرفر هيتحقق من السيشن ولو شغالة هينقله أوتوماتيك
 }
+if (res.ok) {
+            const data = await res.json();
+            sessionStorage.setItem('hrUser', JSON.stringify(data));
+
+            // التوجيه حسب الدور
+            if (data.role === 'SYSTEM_ADMIN' || data.role === 'HR_OFFICER' || data.role === 'PAYROLL_FINANCE') {
+                window.location.href = '/hr-admin.html';
+            } else if (data.role === 'LINE_MANAGER') {
+                window.location.href = '/manager-portal.html';
+            } else {
+                window.location.href = '/employee-portal.html';
+            }
+        }
     async function doLogin() {
         const username = document.getElementById('username').value;
         const password = document.getElementById('password').value;

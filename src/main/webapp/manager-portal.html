@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Line Manager Portal</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 950px; margin: auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; background: #4338ca; color: #fff; padding: 14px 20px; border-radius: 8px; margin-bottom: 20px; }
+        .btn-logout { background: #ef4444; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .btn-approve { background: #16a34a; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; }
+        .btn-reject { background: #dc2626; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="topbar">
+        <div><strong>Line Manager Portal</strong> | <span id="userInfo"></span></div>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+
+    <h2>Pending Team Approvals</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Request ID</th>
+                <th>Type</th>
+                <th>Requester Emp ID</th>
+                <th>Submitted At</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="approvalsTable"></tbody>
+    </table>
+</div>
+
+<script>
+    const rawUser = sessionStorage.getItem('hrUser');
+    if (!rawUser) window.location.href = '/login.html';
+    const currentUser = JSON.parse(rawUser);
+    document.getElementById('userInfo').innerText = currentUser.fullName;
+
+    async function logout() {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        sessionStorage.removeItem('hrUser');
+        window.location.href = '/login.html';
+    }
+
+    async function loadPendingApprovals() {
+        const res = await fetch(`/api/hr/approvals/pending/${currentUser.empId}`);
+        if (res.status === 401) { logout(); return; }
+        const list = await res.json();
+        const tbody = document.getElementById('approvalsTable');
+        if (list.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5">No pending requests for your approval.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = list.map(r => `
+            <tr>
+                <td>#${r.id}</td>
+                <td><strong>${r.requestType}</strong></td>
+                <td>Employee #${r.requesterEmpId}</td>
+                <td>${r.createdAt}</td>
+                <td>
+                    <button class="btn-approve" onclick="decide(${r.id}, 'APPROVED')">Approve</button>
+                    <button class="btn-reject" onclick="decide(${r.id}, 'REJECTED')">Reject</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    async function decide(reqId, decision) {
+        const comment = prompt(`Enter comment for ${decision}:`) || '';
+        const res = await fetch(`/api/hr/approvals/${reqId}/decide`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ actingEmpId: currentUser.empId, decision, comment })
+        });
+        if (res.ok) {
+            loadPendingApprovals();
+        } else {
+            const err = await res.json();
+            alert(err.error);
+        }
+    }
+
+    loadPendingApprovals();
+</script>
+</body>
+</html>

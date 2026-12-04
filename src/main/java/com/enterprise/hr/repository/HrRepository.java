@@ -16,9 +16,11 @@ public class HrRepository {
     public List<Department> findAllDepartments() {
         return em.createQuery("SELECT d FROM Department d ORDER BY d.id", Department.class).getResultList();
     }
-
-    public Department findDepartmentById(Long id) {
+ public Department findDepartmentById(Long id) {
         return em.find(Department.class, id);
+    }
+    public Employee findEmployeeById(Long id) {
+        return em.find(Employee.class, id);
     }
 
     public List<Employee> findAllEmployees() {

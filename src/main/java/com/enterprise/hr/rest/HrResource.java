@@ -124,6 +124,7 @@ public class HrResource {
         List<AuditLog> logs = auditService.getRecentLogs();
         return Response.ok(logs).build();
     }
+    
 
     @GET
     @Path("/approvals/pending/{empId}")
@@ -143,5 +144,16 @@ public class HrResource {
         } catch (Exception e) {
             return Response.status(Response.Status.BAD_REQUEST).entity(Map.of("error", e.getMessage())).build();
         }
+    }
+    @GET
+    @Path("/employees/{id}")
+    public Response getEmployeeById(@PathParam("id") Long id,
+                                    @HeaderParam("X-Username") String username) {
+        Employee emp = repository.findEmployeeById(id); // تأكد من وجود findEmployeeById في HrRepository
+        if (emp == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+        auditService.log("EMPLOYEE", id, "VIEW_PROFILE", username, "Viewed personal profile");
+        return Response.ok(emp).build();
     }
 }
