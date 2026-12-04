@@ -23,13 +23,16 @@
 </div>
 
 <script>
+    if (sessionStorage.getItem('hrUser')) {
+    // السيرفر هيتحقق من السيشن ولو شغالة هينقله أوتوماتيك
+}
     async function doLogin() {
         const username = document.getElementById('username').value;
         const password = document.getElementById('password').value;
         const errorDiv = document.getElementById('errorMsg');
         errorDiv.style.display = 'none';
 
-        const res = await fetch('/hr-system/api/auth/login', {
+        const res = await fetch('/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username, password })

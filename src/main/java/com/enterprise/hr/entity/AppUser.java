@@ -21,7 +21,13 @@ public class AppUser {
     private String fullName;
 
     @Column(name = "ROLE")
-    private String role;
+    private String role; // EMPLOYEE, LINE_MANAGER, HR_OFFICER, PAYROLL_FINANCE, SYSTEM_ADMIN
+
+    @Column(name = "EMP_ID")
+    private Long empId;
+
+    @Column(name = "IS_ACTIVE")
+    private Integer isActive = 1; // 1 = Active, 0 = Disabled (Leaver)
 
     // Getters & Setters
     public Long getId() { return id; }
@@ -38,4 +44,10 @@ public class AppUser {
 
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+
+    public Long getEmpId() { return empId; }
+    public void setEmpId(Long empId) { this.empId = empId; }
+
+    public Integer getIsActive() { return isActive; }
+    public void setIsActive(Integer isActive) { this.isActive = isActive; }
 }

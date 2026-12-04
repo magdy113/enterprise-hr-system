@@ -12,15 +12,15 @@ public class AuthRepository {
     @PersistenceContext(unitName = "HrPU")
     private EntityManager em;
 
-    public AppUser findByUsernameAndPassword(String username, String password) {
+    public AppUser findActiveUser(String username, String password) {
         try {
             return em.createQuery(
-                "SELECT u FROM AppUser u WHERE u.username = :user AND u.password = :pass", AppUser.class)
+                "SELECT u FROM AppUser u WHERE u.username = :user AND u.password = :pass AND u.isActive = 1", AppUser.class)
                 .setParameter("user", username)
                 .setParameter("pass", password)
                 .getSingleResult();
         } catch (NoResultException e) {
-            return null; // لو مفيش يوزر بالبيانات دي يرجع null
+            return null;
         }
     }
 }
