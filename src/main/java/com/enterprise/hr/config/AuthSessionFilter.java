@@ -18,24 +18,31 @@ public class AuthSessionFilter implements Filter {
         HttpServletRequest request = (HttpServletRequest) req;
         HttpServletResponse response = (HttpServletResponse) res;
 
+        String contextPath = request.getContextPath(); // بيجيب "" لو على الروت أو "/hr-system"
         String path = request.getRequestURI();
         HttpSession session = request.getSession(false);
         AppUser user = (session != null) ? (AppUser) session.getAttribute("LOGGED_USER") : null;
 
         boolean isLoginPage = path.endsWith("/login.html");
-        boolean isAuthApi = path.contains("/api/auth/login");
+        boolean isAuthApi = path.contains("/api/auth/"); // السماح بكل عمليات اللوجن واللوج أوت
+
+        // 1. اسمح لـ API تسجيل الدخول يعدي دايماً من غير ما الفلتر يعترضه
+        if (isAuthApi) {
+            chain.doFilter(req, res);
+            return;
+        }
 
         if (user != null) {
             String role = user.getRole();
-            String homePage = getHomePageForRole(role);
+            String homePage = contextPath + getHomePageForRole(role);
 
-            // 1. لو فتح الروت أو صفحة اللوجن وهو مسجل دخول، وديه لبوابته الخاصة
-            if (isLoginPage || path.equals("/")) {
+            // لو مسجل دخول وحاول يفتح صفحة اللوجن أو الرابط الرئيسي، وديه لبوابته
+            if (isLoginPage || path.equals(contextPath) || path.equals(contextPath + "/")) {
                 response.sendRedirect(homePage);
                 return;
             }
 
-            // 2. منع الدخول على بوابات غير مصرح بها حسب الدور
+            // حماية الصفحات حسب الدور
             if (path.endsWith("/hr-admin.html") && !role.equals("SYSTEM_ADMIN") && !role.equals("HR_OFFICER") && !role.equals("PAYROLL_FINANCE")) {
                 response.sendRedirect(homePage);
                 return;
@@ -47,12 +54,13 @@ public class AuthSessionFilter implements Filter {
 
             chain.doFilter(req, res);
         } else {
-            if (isLoginPage || isAuthApi) {
+            // مش مسجل دخول
+            if (isLoginPage) {
                 chain.doFilter(req, res);
-            } else if (path.startsWith("/api/")) {
+            } else if (path.contains("/api/")) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             } else {
-                response.sendRedirect("/login.html");
+                response.sendRedirect(contextPath + "/login.html");
             }
         }
     }
@@ -61,7 +69,7 @@ public class AuthSessionFilter implements Filter {
         return switch (role) {
             case "SYSTEM_ADMIN", "HR_OFFICER", "PAYROLL_FINANCE" -> "/hr-admin.html";
             case "LINE_MANAGER" -> "/manager-portal.html";
-            default -> "/employee-portal.html"; // EMPLOYEE
+            default -> "/employee-portal.html";
         };
     }
 }
