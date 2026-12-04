@@ -7,6 +7,8 @@ import com.enterprise.hr.entity.Employee;
 import com.enterprise.hr.repository.HrRepository;
 import com.enterprise.hr.service.ApprovalService;
 import com.enterprise.hr.service.AuditService;
+import com.enterprise.hr.service.LeaveService;
+
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -132,19 +134,7 @@ public class HrResource {
         return approvalService.getPendingForApprover(empId);
     }
 
-    @POST
-    @Path("/approvals/{requestId}/decide")
-    public Response decideApproval(@PathParam("requestId") Long requestId, Map<String, Object> body) {
-        try {
-            Long actingEmpId = Long.valueOf(body.get("actingEmpId").toString());
-            String decision = body.get("decision").toString(); // APPROVED, REJECTED, RETURNED
-            String comment = body.getOrDefault("comment", "").toString();
-            ApprovalRequest updated = approvalService.decide(requestId, actingEmpId, decision, comment);
-            return Response.ok(updated).build();
-        } catch (Exception e) {
-            return Response.status(Response.Status.BAD_REQUEST).entity(Map.of("error", e.getMessage())).build();
-        }
-    }
+    
     @GET
     @Path("/employees/{id}")
     public Response getEmployeeById(@PathParam("id") Long id,
@@ -155,5 +145,28 @@ public class HrResource {
         }
         auditService.log("EMPLOYEE", id, "VIEW_PROFILE", username, "Viewed personal profile");
         return Response.ok(emp).build();
+    }
+    @Inject
+    private LeaveService leaveService;
+
+    @POST
+    @Path("/approvals/{requestId}/decide")
+    public Response decideApproval(@PathParam("requestId") Long requestId, Map<String, Object> body) {
+        try {
+            Long actingEmpId = Long.valueOf(body.get("actingEmpId").toString());
+            String decision = body.get("decision").toString(); // APPROVED, REJECTED, RETURNED
+            String comment = body.getOrDefault("comment", "").toString();
+
+            ApprovalRequest updated = approvalService.decide(requestId, actingEmpId, decision, comment);
+
+            // لو الطلب إجازة، حدث حالة الإجازة واخصم الرصيد عند الموافقة
+            if ("LEAVE".equals(updated.getRequestType()) && ("APPROVED".equals(decision) || "REJECTED".equals(decision))) {
+                leaveService.finalizeLeaveDecision(updated.getReferenceId(), decision);
+            }
+
+            return Response.ok(updated).build();
+        } catch (Exception e) {
+            return Response.status(Response.Status.BAD_REQUEST).entity(Map.of("error", e.getMessage())).build();
+        }
     }
 }
