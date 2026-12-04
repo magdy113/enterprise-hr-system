@@ -49,6 +49,7 @@
 </div>
 
 <script>
+    if (!sessionStorage.getItem('hrUser')) { window.location.href = 'login.html'; }
     const API_BASE = '/hr-system/api/hr';
 
     async function loadDepartments() {
