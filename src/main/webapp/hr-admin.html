@@ -1,339 +1,264 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <title>Enterprise HR System - Phase 1</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>HR & Admin Control Center</title>
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            padding: 20px;
-            color: #1e293b;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: auto;
-            background: #fff;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #1e3a8a;
-            color: #fff;
-            padding: 12px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .badge {
-            background: #3b82f6;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            margin-left: 8px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 10px;
-            margin-bottom: 25px;
-        }
-
-        input,
-        select,
-        button {
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-
-        button {
-            background: #1e3a8a;
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        .btn-logout {
-            background: #ef4444;
-            padding: 6px 14px;
-            font-size: 13px;
-        }
-
-        .btn-del {
-            background: #dc2626;
-            padding: 5px 10px;
-            font-size: 12px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 30px;
-        }
-
-        th,
-        td {
-            padding: 11px;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 14px;
-        }
-
-        th {
-            background: #f8fafc;
-            color: #475569;
-        }
-
-        h2 {
-            color: #0f172a;
-            border-left: 4px solid #1e3a8a;
-            padding-left: 10px;
-            font-size: 18px;
-        }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 1150px; margin: auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; background: #1e3a8a; color: #fff; padding: 14px 20px; border-radius: 8px; margin-bottom: 24px; }
+        .badge { background: #3b82f6; padding: 4px 10px; border-radius: 12px; font-size: 12px; margin-left: 8px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 20px; }
+        input, select, button { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+        button { background: #1e3a8a; color: white; border: none; cursor: pointer; font-weight: 600; }
+        button:hover { background: #1d4ed8; }
+        .btn-logout { background: #ef4444; padding: 6px 14px; }
+        .btn-del { background: #dc2626; padding: 5px 10px; font-size: 12px; }
+        .btn-hire { background: #16a34a; padding: 5px 10px; font-size: 12px; }
+        .btn-exit { background: #d97706; padding: 5px 10px; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+        th { background: #f8fafc; color: #475569; }
+        h2 { color: #0f172a; border-left: 4px solid #1e3a8a; padding-left: 10px; font-size: 17px; margin-top: 25px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     </style>
 </head>
-
 <body>
-    <div class="container">
-        <div class="topbar">
-            <div>
-                <strong>Enterprise HR System</strong>
-                <span id="userInfo" class="badge"></span>
-            </div>
-            <button class="btn-logout" onclick="logout()">Logout</button>
+<div class="container">
+    <div class="topbar">
+        <div>
+            <strong>Enterprise HR & Admin Center</strong>
+            <span id="userInfo" class="badge"></span>
         </div>
-
-        <h2>Add New Employee Record</h2>
-        <div class="form-grid">
-            <input type="text" id="fullName" placeholder="Full Name" required>
-            <input type="email" id="email" placeholder="Email Address" required>
-            <input type="text" id="jobTitle" placeholder="Job Title" required>
-            <input type="number" id="salary" placeholder="Basic Salary (EGP)" required>
-            <input type="text" id="bankAccount" placeholder="Bank IBAN / Account">
-            <select id="deptSelect"></select>
-            <button onclick="addEmployee()">+ Create Record</button>
-        </div>
-
-        <h2>Employees Directory</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Employee</th>
-                    <th>Job Title</th>
-                    <th>Department</th>
-                    <th>Salary</th>
-                    <th>Bank Account</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody id="empTable"></tbody>
-        </table>
-        <h2>Monthly Payroll Engine (Phase 3)</h2>
-        <div style="display: flex; gap: 10px; margin-bottom: 15px; align-items: center;">
-            <input type="month" id="payPeriod" value="2026-12" style="width: 180px;">
-            <button onclick="generatePayroll()">1. Calculate Monthly Payroll</button>
-        </div>
-        <table>
-            <thead>
-                <tr>
-                    <th>Period</th>
-                    <th>Status</th>
-                    <th>Total Gross</th>
-                    <th>Total Net</th>
-                    <th>Approved By</th>
-                    <th>Workflow Actions</th>
-                </tr>
-            </thead>
-            <tbody id="payrollRunsTable"></tbody>
-        </table>
-        <h2>System Audit Trail (Traceability Log)</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Time</th>
-                    <th>User</th>
-                    <th>Action</th>
-                    <th>Entity</th>
-                    <th>Details</th>
-                </tr>
-            </thead>
-            <tbody id="auditTable"></tbody>
-        </table>
+        <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
 
-    <script>
-        async function loadPayrollRuns() {
-            const res = await fetch(`${basePath}/api/payroll/runs`, { headers: authHeaders });
-            if (!res.ok) return;
-            const runs = await res.json();
-            document.getElementById('payrollRunsTable').innerHTML = runs.map(r => {
-                let actionBtn = '';
-                if (r.status === 'DRAFT') {
-                    actionBtn = `<button onclick="advancePayroll(${r.id}, 'HR_REVIEWED')">2. HR Review</button>`;
-                } else if (r.status === 'HR_REVIEWED') {
-                    actionBtn = `<button style="background:#16a34a" onclick="advancePayroll(${r.id}, 'APPROVED')">3. Finance Approve</button>`;
-                } else if (r.status === 'APPROVED') {
-                    actionBtn = `<button style="background:#7c3aed" onclick="advancePayroll(${r.id}, 'PAID')">4. Pay & Publish Payslips</button>`;
-                } else {
-                    actionBtn = `<strong>Closed & Published</strong>`;
-                }
-                return `
-                <tr>
-                    <td><strong>${r.payPeriod}</strong></td>
-                    <td>${r.status}</td>
-                    <td>${r.totalGross} EGP</td>
-                    <td><strong>${r.totalNet} EGP</strong></td>
-                    <td>${r.approvedBy || '-'}</td>
-                    <td>${actionBtn}</td>
-                </tr>
-            `;
-            }).join('') || '<tr><td colspan="6">No payroll runs generated yet.</td></tr>';
-        }
+    <!-- 1. Employee Directory (Phase 1) -->
+    <h2>1. Employee Records & Directory</h2>
+    <div class="form-grid">
+        <input type="text" id="fullName" placeholder="Full Name">
+        <input type="email" id="email" placeholder="Email Address">
+        <input type="text" id="jobTitle" placeholder="Job Title">
+        <input type="number" id="salary" placeholder="Basic Salary (EGP)">
+        <input type="text" id="bankAccount" placeholder="Bank Account">
+        <select id="deptSelect"></select>
+        <button onclick="addEmployee()">+ Create Record</button>
+    </div>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Employee</th><th>Job Title</th><th>Department</th><th>Salary</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody id="empTable"></tbody>
+    </table>
 
-        async function generatePayroll() {
-            const payPeriod = document.getElementById('payPeriod').value;
-            const res = await fetch(`${basePath}/api/payroll/generate`, {
-                method: 'POST',
-                headers: authHeaders,
-                body: JSON.stringify({ payPeriod })
-            });
-            if (res.ok) {
-                loadPayrollRuns();
-                loadAuditLogs();
-            } else {
-                const err = await res.json();
-                alert(err.error || 'Failed to calculate payroll');
-            }
-        }
+    <!-- 2. Payroll Engine (Phase 3) -->
+    <h2>2. Monthly Payroll Engine</h2>
+    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+        <input type="month" id="payPeriod" value="2026-12" style="width: 180px;">
+        <button onclick="generatePayroll()">1. Calculate Monthly Payroll</button>
+    </div>
+    <table>
+        <thead>
+            <tr><th>Period</th><th>Status</th><th>Total Gross</th><th>Total Net</th><th>Approved By</th><th>Workflow Actions</th></tr>
+        </thead>
+        <tbody id="payrollRunsTable"></tbody>
+    </table>
 
-        async function advancePayroll(runId, status) {
-            const res = await fetch(`${basePath}/api/payroll/runs/${runId}/status`, {
-                method: 'POST',
-                headers: authHeaders,
-                body: JSON.stringify({ status })
-            });
-            if (res.ok) {
-                loadPayrollRuns();
-                loadAuditLogs();
-            } else {
-                const err = await res.json();
-                alert(err.error || 'Action not permitted for your role');
-            }
-            await loadPayrollRuns() ;
-        }
-        const rawUser = sessionStorage.getItem('hrUser');
-        if (!rawUser) {
-            window.location.href = 'login.html';
-        }
-        const currentUser = JSON.parse(rawUser);
-        document.getElementById('userInfo').innerText = `${currentUser.fullName} | ${currentUser.role}`;
+    <!-- 3. Recruitment & Onboarding + Offboarding (Phase 4) -->
+    <div class="grid-2">
+        <div>
+            <h2>3. Recruitment & Auto-Onboarding</h2>
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                <select id="reqSelect"></select>
+                <input type="text" id="candName" placeholder="Candidate Name">
+                <input type="email" id="candEmail" placeholder="Email">
+                <button onclick="addCandidate()">+ Add</button>
+            </div>
+            <table>
+                <thead><tr><th>Candidate</th><th>Req #</th><th>Stage</th><th>Action</th></tr></thead>
+                <tbody id="candTable"></tbody>
+            </table>
+        </div>
 
-        const API_BASE = '/api/hr';
-        const authHeaders = {
-            'Content-Type': 'application/json',
-            'X-User-Role': currentUser.role,
-            'X-Username': currentUser.username
-        };
+        <div>
+            <h2>4. Offboarding & Access Revocation</h2>
+            <table>
+                <thead><tr><th>Exit #</th><th>Emp ID</th><th>Last Day</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="exitTable"></tbody>
+            </table>
+        </div>
+    </div>
 
-        async function logout() {
-            await fetch('/api/auth/logout', { method: 'POST' });
-            sessionStorage.removeItem('hrUser');
-            window.location.href = '/login.html';
-        }
+    <!-- 4. Audit Trail (Phase 1) -->
+    <h2>5. System Audit Trail (Traceability Log)</h2>
+    <table>
+        <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+        <tbody id="auditTable"></tbody>
+    </table>
+</div>
 
-        async function loadDepartments() {
-            const res = await fetch(`${API_BASE}/departments`, { headers: authHeaders });
-            const depts = await res.json();
-            document.getElementById('deptSelect').innerHTML = depts.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
-        }
+<script>
+    const basePath = window.location.pathname.startsWith('/hr-system') ? '/hr-system' : '';
+    const rawUser = sessionStorage.getItem('hrUser');
+    if (!rawUser) window.location.href = `${basePath}/login.html`;
+    const currentUser = JSON.parse(rawUser);
+    document.getElementById('userInfo').innerText = `${currentUser.fullName} | ${currentUser.role}`;
 
-        async function loadEmployees() {
-            const res = await fetch(`${API_BASE}/employees`, { headers: authHeaders });
-            const emps = await res.json();
-            document.getElementById('empTable').innerHTML = emps.map(e => `
+    const authHeaders = {
+        'Content-Type': 'application/json',
+        'X-User-Role': currentUser.role,
+        'X-Username': currentUser.username
+    };
+
+    async function logout() {
+        await fetch(`${basePath}/api/auth/logout`, { method: 'POST' });
+        sessionStorage.removeItem('hrUser');
+        window.location.href = `${basePath}/login.html`;
+    }
+
+    async function loadDepartments() {
+        const res = await fetch(`${basePath}/api/hr/departments`, { headers: authHeaders });
+        if (res.status === 401) { logout(); return; }
+        const depts = await res.json();
+        document.getElementById('deptSelect').innerHTML = depts.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+    }
+
+    async function loadEmployees() {
+        const res = await fetch(`${basePath}/api/hr/employees`, { headers: authHeaders });
+        if (!res.ok) return;
+        const emps = await res.json();
+        document.getElementById('empTable').innerHTML = emps.map(e => `
             <tr>
                 <td>${e.id}</td>
                 <td><strong>${e.fullName}</strong><br><small>${e.email}</small></td>
                 <td>${e.jobTitle}</td>
                 <td>${e.department ? e.department.name : '-'}</td>
                 <td>${e.salary !== null && e.salary !== undefined ? e.salary + ' EGP' : '<em>[Restricted]</em>'}</td>
-                <td>${e.bankAccount || '-'}</td>
+                <td><strong>${e.status}</strong></td>
                 <td><button class="btn-del" onclick="deleteEmployee(${e.id})">Delete</button></td>
             </tr>
         `).join('');
-        }
+    }
 
-        async function loadAuditLogs() {
-            const res = await fetch(`${API_BASE}/audit-logs`, { headers: authHeaders });
-            if (!res.ok) return;
-            const logs = await res.json();
-            document.getElementById('auditTable').innerHTML = logs.map(l => `
-            <tr>
-                <td><small>${l.actionDate}</small></td>
-                <td><strong>${l.performedBy}</strong></td>
-                <td>${l.actionType}</td>
-                <td>${l.entityName} #${l.entityId}</td>
-                <td>${l.details}</td>
-            </tr>
+    async function addEmployee() {
+        const payload = {
+            fullName: document.getElementById('fullName').value,
+            email: document.getElementById('email').value,
+            jobTitle: document.getElementById('jobTitle').value,
+            salary: document.getElementById('salary').value,
+            bankAccount: document.getElementById('bankAccount').value,
+            deptId: document.getElementById('deptSelect').value
+        };
+        const res = await fetch(`${basePath}/api/hr/employees`, { method: 'POST', headers: authHeaders, body: JSON.stringify(payload) });
+        if (res.ok) { loadAll(); } else { const err = await res.json(); alert(err.error || 'Error'); }
+    }
+
+    async function deleteEmployee(id) {
+        if (!confirm('Delete this employee?')) return;
+        await fetch(`${basePath}/api/hr/employees/${id}`, { method: 'DELETE', headers: authHeaders });
+        loadAll();
+    }
+
+    async function loadPayrollRuns() {
+        const res = await fetch(`${basePath}/api/payroll/runs`, { headers: authHeaders });
+        if (!res.ok) return;
+        const runs = await res.json();
+        document.getElementById('payrollRunsTable').innerHTML = runs.map(r => {
+            let btn = '<strong>Closed & Published</strong>';
+            if (r.status === 'DRAFT') btn = `<button onclick="advancePayroll(${r.id}, 'HR_REVIEWED')">2. HR Review</button>`;
+            else if (r.status === 'HR_REVIEWED') btn = `<button class="btn-hire" onclick="advancePayroll(${r.id}, 'APPROVED')">3. Finance Approve</button>`;
+            else if (r.status === 'APPROVED') btn = `<button style="background:#7c3aed" onclick="advancePayroll(${r.id}, 'PAID')">4. Pay & Publish</button>`;
+            return `<tr><td><strong>${r.payPeriod}</strong></td><td>${r.status}</td><td>${r.totalGross}</td><td><strong>${r.totalNet}</strong></td><td>${r.approvedBy || '-'}</td><td>${btn}</td></tr>`;
+        }).join('') || '<tr><td colspan="6">No payroll runs yet.</td></tr>';
+    }
+
+    async function generatePayroll() {
+        const payPeriod = document.getElementById('payPeriod').value;
+        const res = await fetch(`${basePath}/api/payroll/generate`, { method: 'POST', headers: authHeaders, body: JSON.stringify({ payPeriod }) });
+        if (res.ok) loadAll(); else { const e = await res.json(); alert(e.error); }
+    }
+
+    async function advancePayroll(runId, status) {
+        const res = await fetch(`${basePath}/api/payroll/runs/${runId}/status`, { method: 'POST', headers: authHeaders, body: JSON.stringify({ status }) });
+        if (res.ok) loadAll(); else { const e = await res.json(); alert(e.error); }
+    }
+
+    async function loadTalentData() {
+        const reqRes = await fetch(`${basePath}/api/talent/requisitions`, { headers: authHeaders });
+        if (reqRes.ok) {
+            const reqs = await reqRes.json();
+            document.getElementById('reqSelect').innerHTML = reqs.map(r => `<option value="${r.id}">#${r.id} ${r.jobTitle}</option>`).join('');
+        }
+        const candRes = await fetch(`${basePath}/api/talent/candidates`, { headers: authHeaders });
+        if (candRes.ok) {
+            const cands = await candRes.json();
+            document.getElementById('candTable').innerHTML = cands.map(c => `
+                <tr>
+                    <td>${c.fullName}<br><small>${c.email}</small></td>
+                    <td>#${c.reqId}</td>
+                    <td><strong>${c.stage}</strong></td>
+                    <td>${c.stage !== 'HIRED' ? `<button class="btn-hire" onclick="hireCandidate(${c.id})">Hire & Onboard</button>` : 'Onboarded'}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="4">No candidates yet.</td></tr>';
+        }
+        const exitRes = await fetch(`${basePath}/api/talent/offboarding`, { headers: authHeaders });
+        if (exitRes.ok) {
+            const exits = await exitRes.json();
+            document.getElementById('exitTable').innerHTML = exits.map(x => `
+                <tr>
+                    <td>#${x.id}</td>
+                    <td>Emp #${x.empId}</td>
+                    <td>${x.lastWorkingDay}</td>
+                    <td><strong>${x.status}</strong></td>
+                    <td>${x.status !== 'COMPLETED' ? `<button class="btn-exit" onclick="completeExit(${x.id})">Clear & Revoke</button>` : 'Account Disabled'}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="5">No exit requests.</td></tr>';
+        }
+    }
+
+    async function addCandidate() {
+        const payload = {
+            reqId: document.getElementById('reqSelect').value,
+            fullName: document.getElementById('candName').value,
+            email: document.getElementById('candEmail').value
+        };
+        const res = await fetch(`${basePath}/api/talent/candidates`, { method: 'POST', headers: authHeaders, body: JSON.stringify(payload) });
+        if (res.ok) { document.getElementById('candName').value = ''; document.getElementById('candEmail').value = ''; loadAll(); }
+    }
+
+    async function hireCandidate(candId) {
+        if (!confirm('Hire candidate and automatically create Employee record, Leave balance, and Login account?')) return;
+        const res = await fetch(`${basePath}/api/talent/candidates/${candId}/hire`, { method: 'POST', headers: authHeaders });
+        if (res.ok) { alert('Candidate hired & onboarded! Default password: 123456'); loadAll(); }
+        else { const e = await res.json(); alert(e.error); }
+    }
+
+    async function completeExit(exitId) {
+        if (!confirm('Confirm asset clearance and disable employee login account?')) return;
+        const res = await fetch(`${basePath}/api/talent/offboarding/${exitId}/complete`, { method: 'POST', headers: authHeaders });
+        if (res.ok) { alert('Offboarding completed and user account disabled.'); loadAll(); }
+    }
+
+    async function loadAuditLogs() {
+        const res = await fetch(`${basePath}/api/hr/audit-logs`, { headers: authHeaders });
+        if (!res.ok) return;
+        const logs = await res.json();
+        document.getElementById('auditTable').innerHTML = logs.map(l => `
+            <tr><td><small>${l.actionDate}</small></td><td><strong>${l.performedBy}</strong></td><td>${l.actionType}</td><td>${l.entityName} #${l.entityId}</td><td>${l.details}</td></tr>
         `).join('');
-        }
+    }
 
-        async function addEmployee() {
-            const payload = {
-                fullName: document.getElementById('fullName').value,
-                email: document.getElementById('email').value,
-                jobTitle: document.getElementById('jobTitle').value,
-                salary: document.getElementById('salary').value,
-                bankAccount: document.getElementById('bankAccount').value,
-                deptId: document.getElementById('deptSelect').value
-            };
-            const res = await fetch(`${API_BASE}/employees`, {
-                method: 'POST',
-                headers: authHeaders,
-                body: JSON.stringify(payload)
-            });
-            if (res.ok) {
-                document.getElementById('fullName').value = '';
-                document.getElementById('email').value = '';
-                document.getElementById('jobTitle').value = '';
-                document.getElementById('salary').value = '';
-                document.getElementById('bankAccount').value = '';
-                loadEmployees();
-                loadAuditLogs();
-            } else {
-                const err = await res.json();
-                alert(err.error || 'Error saving employee');
-            }
-        }
-
-        async function deleteEmployee(id) {
-            if (!confirm('Delete this employee?')) return;
-            await fetch(`${API_BASE}/employees/${id}`, { method: 'DELETE', headers: authHeaders });
-            loadEmployees();
-            loadAuditLogs();
-        }
-
+    function loadAll() {
         loadDepartments();
         loadEmployees();
+        loadPayrollRuns();
+        loadTalentData();
         loadAuditLogs();
-    </script>
+    }
+    loadAll();
+</script>
 </body>
-
 </html>

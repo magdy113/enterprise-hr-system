@@ -2,17 +2,25 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Line Manager Portal</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
-        .container { max-width: 950px; margin: auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        .container { max-width: 1050px; margin: auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
         .topbar { display: flex; justify-content: space-between; align-items: center; background: #4338ca; color: #fff; padding: 14px 20px; border-radius: 8px; margin-bottom: 20px; }
-        .btn-logout { background: #ef4444; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-        .btn-approve { background: #16a34a; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; }
-        .btn-reject { background: #dc2626; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-        th { background: #f8fafc; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; }
+        input, select, button { width: 100%; padding: 9px; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 13px; }
+        button { background: #4338ca; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+        .btn-logout { width: auto; background: #ef4444; padding: 7px 14px; margin: 0; }
+        .btn-approve { width: auto; background: #16a34a; padding: 5px 10px; margin: 0; }
+        .btn-reject { width: auto; background: #dc2626; padding: 5px 10px; margin: 0; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+        th { background: #f1f5f9; }
+        h2 { color: #312e81; margin-top: 0; font-size: 17px; }
     </style>
 </head>
 <body>
@@ -22,72 +30,136 @@
         <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
 
-    <h2>Pending Team Approvals</h2>
+    <h2>1. Pending Team Approvals (Leave & Requests)</h2>
     <table>
-        <thead>
-            <tr>
-                <th>Request ID</th>
-                <th>Type</th>
-                <th>Requester Emp ID</th>
-                <th>Submitted At</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+        <thead><tr><th>Req ID</th><th>Type</th><th>Requester Emp ID</th><th>Submitted At</th><th>Action</th></tr></thead>
         <tbody id="approvalsTable"></tbody>
+    </table>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>2. Assign Performance Goal (KPI)</h2>
+            <select id="teamEmpSelect"></select>
+            <input type="text" id="reviewCycle" value="2026-H2" placeholder="Cycle (e.g. 2026-H2)">
+            <input type="text" id="goalTitle" placeholder="Goal / KPI Description">
+            <button onclick="assignGoal()">Assign Goal to Employee</button>
+        </div>
+
+        <div class="card">
+            <h2>3. Request New Job Opening</h2>
+            <input type="text" id="jobTitle" placeholder="Job Title (e.g. Backend Engineer)">
+            <select id="deptSelect"></select>
+            <input type="number" id="proposedSalary" placeholder="Proposed Salary (EGP)">
+            <button onclick="requestJob()">Submit Job Requisition</button>
+        </div>
+    </div>
+
+    <h2>4. Team Performance Goals & Ratings</h2>
+    <table>
+        <thead><tr><th>Goal ID</th><th>Emp ID</th><th>Cycle</th><th>Goal</th><th>Self Review</th><th>Rating</th><th>Action</th></tr></thead>
+        <tbody id="goalsTable"></tbody>
     </table>
 </div>
 
 <script>
+    const basePath = window.location.pathname.startsWith('/hr-system') ? '/hr-system' : '';
     const rawUser = sessionStorage.getItem('hrUser');
-    if (!rawUser) window.location.href = '/login.html';
+    if (!rawUser) window.location.href = `${basePath}/login.html`;
     const currentUser = JSON.parse(rawUser);
     document.getElementById('userInfo').innerText = currentUser.fullName;
 
+    const authHeaders = { 'Content-Type': 'application/json', 'X-User-Role': currentUser.role, 'X-Username': currentUser.username };
+
     async function logout() {
-        await fetch('/api/auth/logout', { method: 'POST' });
+        await fetch(`${basePath}/api/auth/logout`, { method: 'POST' });
         sessionStorage.removeItem('hrUser');
-        window.location.href = '/login.html';
+        window.location.href = `${basePath}/login.html`;
     }
 
-    async function loadPendingApprovals() {
-        const res = await fetch(`/api/hr/approvals/pending/${currentUser.empId}`);
-        if (res.status === 401) { logout(); return; }
-        const list = await res.json();
-        const tbody = document.getElementById('approvalsTable');
-        if (list.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5">No pending requests for your approval.</td></tr>';
-            return;
-        }
-        tbody.innerHTML = list.map(r => `
+    async function loadData() {
+        // 1. Pending Approvals
+        const appRes = await fetch(`${basePath}/api/hr/approvals/pending/${currentUser.empId}`, { headers: authHeaders });
+        if (appRes.status === 401) { logout(); return; }
+        const apps = await appRes.json();
+        document.getElementById('approvalsTable').innerHTML = apps.map(r => `
             <tr>
-                <td>#${r.id}</td>
-                <td><strong>${r.requestType}</strong></td>
-                <td>Employee #${r.requesterEmpId}</td>
-                <td>${r.createdAt}</td>
+                <td>#${r.id}</td><td><strong>${r.requestType}</strong></td><td>Emp #${r.requesterEmpId}</td><td>${r.createdAt}</td>
                 <td>
                     <button class="btn-approve" onclick="decide(${r.id}, 'APPROVED')">Approve</button>
                     <button class="btn-reject" onclick="decide(${r.id}, 'REJECTED')">Reject</button>
                 </td>
             </tr>
-        `).join('');
+        `).join('') || '<tr><td colspan="5">No pending approvals.</td></tr>';
+
+        // 2. Employees & Departments dropdowns
+        const empRes = await fetch(`${basePath}/api/hr/employees`, { headers: authHeaders });
+        if (empRes.ok) {
+            const emps = await empRes.json();
+            document.getElementById('teamEmpSelect').innerHTML = emps
+                .filter(e => e.id !== currentUser.empId)
+                .map(e => `<option value="${e.id}">${e.fullName} (#${e.id})</option>`).join('');
+        }
+        const deptRes = await fetch(`${basePath}/api/hr/departments`, { headers: authHeaders });
+        if (deptRes.ok) {
+            const depts = await deptRes.json();
+            document.getElementById('deptSelect').innerHTML = depts.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+        }
+
+        // 3. Manager Goals
+        const goalRes = await fetch(`${basePath}/api/talent/goals/manager/${currentUser.empId}`, { headers: authHeaders });
+        if (goalRes.ok) {
+            const goals = await goalRes.json();
+            document.getElementById('goalsTable').innerHTML = goals.map(g => `
+                <tr>
+                    <td>#${g.id}</td><td>Emp #${g.empId}</td><td>${g.reviewCycle}</td><td>${g.goalTitle}</td>
+                    <td>${g.selfReview || '<em>Pending</em>'}</td>
+                    <td><strong>${g.managerRating || '-'}</strong></td>
+                    <td>${g.status !== 'COMPLETED' ? `<button class="btn-approve" onclick="rateGoal(${g.id})">Rate (1-5)</button>` : 'Completed'}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="7">No goals assigned yet.</td></tr>';
+        }
     }
 
     async function decide(reqId, decision) {
         const comment = prompt(`Enter comment for ${decision}:`) || '';
-        const res = await fetch(`/api/hr/approvals/${reqId}/decide`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ actingEmpId: currentUser.empId, decision, comment })
+        const res = await fetch(`${basePath}/api/hr/approvals/${reqId}/decide`, {
+            method: 'POST', headers: authHeaders, body: JSON.stringify({ actingEmpId: currentUser.empId, decision, comment })
         });
-        if (res.ok) {
-            loadPendingApprovals();
-        } else {
-            const err = await res.json();
-            alert(err.error);
-        }
+        if (res.ok) loadData(); else { const e = await res.json(); alert(e.error); }
     }
 
-    loadPendingApprovals();
+    async function assignGoal() {
+        const payload = {
+            empId: document.getElementById('teamEmpSelect').value,
+            managerId: currentUser.empId,
+            reviewCycle: document.getElementById('reviewCycle').value,
+            goalTitle: document.getElementById('goalTitle').value
+        };
+        const res = await fetch(`${basePath}/api/talent/goals`, { method: 'POST', headers: authHeaders, body: JSON.stringify(payload) });
+        if (res.ok) { document.getElementById('goalTitle').value = ''; loadData(); }
+    }
+
+    async function rateGoal(goalId) {
+        const rating = prompt('Enter rating from 1.0 to 5.0:');
+        if (!rating) return;
+        const res = await fetch(`${basePath}/api/talent/goals/${goalId}/rate`, {
+            method: 'POST', headers: authHeaders, body: JSON.stringify({ rating })
+        });
+        if (res.ok) loadData();
+    }
+
+    async function requestJob() {
+        const payload = {
+            jobTitle: document.getElementById('jobTitle').value,
+            deptId: document.getElementById('deptSelect').value,
+            requesterEmpId: currentUser.empId,
+            proposedSalary: document.getElementById('proposedSalary').value
+        };
+        const res = await fetch(`${basePath}/api/talent/requisitions`, { method: 'POST', headers: authHeaders, body: JSON.stringify(payload) });
+        if (res.ok) { alert('Job requisition opened and sent to HR!'); document.getElementById('jobTitle').value = ''; document.getElementById('proposedSalary').value = ''; }
+    }
+
+    loadData();
 </script>
 </body>
 </html>

@@ -1,358 +1,174 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Employee Self-Service Portal</title>
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            padding: 20px;
-            color: #1e293b;
-        }
-
-        .container {
-            max-width: 960px;
-            margin: auto;
-            background: #fff;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #0f766e;
-            color: #fff;
-            padding: 14px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        .card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 18px;
-        }
-
-        .balance-box {
-            display: flex;
-            gap: 15px;
-            margin-top: 10px;
-        }
-
-        .bal-item {
-            flex: 1;
-            background: #fff;
-            border: 1px solid #cbd5e1;
-            padding: 12px;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .bal-num {
-            font-size: 24px;
-            font-weight: bold;
-            color: #0f766e;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        input,
-        select,
-        button {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 14px;
-        }
-
-        button {
-            background: #0f766e;
-            color: #fff;
-            border: none;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #115e59;
-        }
-
-        .btn-logout {
-            width: auto;
-            background: #ef4444;
-            padding: 7px 14px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-
-        th,
-        td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 14px;
-        }
-
-        th {
-            background: #f1f5f9;
-        }
-
-        .status-SUBMITTED {
-            color: #d97706;
-            font-weight: bold;
-        }
-
-        .status-APPROVED {
-            color: #16a34a;
-            font-weight: bold;
-        }
-
-        .status-REJECTED {
-            color: #dc2626;
-            font-weight: bold;
-        }
-
-        h2 {
-            color: #0f766e;
-            margin-top: 0;
-            font-size: 18px;
-        }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 1050px; margin: auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; background: #0f766e; color: #fff; padding: 14px 20px; border-radius: 8px; margin-bottom: 20px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; margin-bottom: 20px; }
+        .balance-box { display: flex; gap: 15px; margin-top: 10px; }
+        .bal-item { flex: 1; background: #fff; border: 1px solid #cbd5e1; padding: 10px; border-radius: 8px; text-align: center; }
+        .bal-num { font-size: 22px; font-weight: bold; color: #0f766e; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        input, select, button { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 13px; }
+        button { background: #0f766e; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+        button:hover { background: #115e59; }
+        .btn-logout { width: auto; background: #ef4444; padding: 7px 14px; }
+        .btn-sm { width: auto; padding: 5px 10px; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 9px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+        th { background: #f1f5f9; }
+        .status-SUBMITTED { color: #d97706; font-weight: bold; }
+        .status-APPROVED { color: #16a34a; font-weight: bold; }
+        .status-REJECTED { color: #dc2626; font-weight: bold; }
+        h2 { color: #0f766e; margin-top: 0; font-size: 17px; }
     </style>
 </head>
-
 <body>
-    <div class="container">
-        <div class="topbar">
-            <div><strong>Employee Self-Service (ESS)</strong> | <span id="userInfo"></span></div>
-            <button class="btn-logout" onclick="logout()">Logout</button>
+<div class="container">
+    <div class="topbar">
+        <div><strong>Employee Self-Service (ESS)</strong> | <span id="userInfo"></span></div>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- 1. Profile + Leave Request -->
+    <div class="grid-2">
+        <div class="card" style="margin-bottom:0">
+            <h2>1. My Profile & Leave Balances</h2>
+            <div id="profileDetails">Loading...</div>
+            <div class="balance-box">
+                <div class="bal-item"><div class="bal-num" id="annualBal">-</div><small>Annual Days Left</small></div>
+                <div class="bal-item"><div class="bal-num" id="sickBal">-</div><small>Sick Days Left</small></div>
+            </div>
         </div>
 
-        <div class="grid-2">
-            <div class="card">
-                <h2>My Profile & Leave Balances</h2>
-                <div id="profileDetails">Loading...</div>
-                <div class="balance-box">
-                    <div class="bal-item">
-                        <div class="bal-num" id="annualBal">-</div>
-                        <small>Annual Days Left</small>
-                    </div>
-                    <div class="bal-item">
-                        <div class="bal-num" id="sickBal">-</div>
-                        <small>Sick Days Left</small>
-                    </div>
-                </div>
+        <div class="card" style="margin-bottom:0">
+            <h2>2. Request Time Off (Leave)</h2>
+            <div class="form-row">
+                <select id="leaveType">
+                    <option value="ANNUAL">Annual Leave</option>
+                    <option value="SICK">Sick Leave</option>
+                    <option value="UNPAID">Unpaid Leave</option>
+                </select>
+                <input type="text" id="reason" placeholder="Reason (optional)">
             </div>
-            <div class="card" style="margin-top: 20px;">
-                <h2>My Published Payslips</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Month</th>
-                            <th>Basic</th>
-                            <th>Allowances (+15%)</th>
-                            <th>Deductions (Late/Unpaid)</th>
-                            <th>Tax & Ins. (-18%)</th>
-                            <th>Net Salary</th>
-                        </tr>
-                    </thead>
-                    <tbody id="payslipsTable"></tbody>
-                </table>
+            <div class="form-row">
+                <div><small>Start Date</small><input type="date" id="startDate"></div>
+                <div><small>End Date</small><input type="date" id="endDate"></div>
             </div>
-
-            <div class="card">
-                <h2>Request Time Off (Leave)</h2>
-                <div class="form-row">
-                    <select id="leaveType">
-                        <option value="ANNUAL">Annual Leave</option>
-                        <option value="SICK">Sick Leave</option>
-                        <option value="UNPAID">Unpaid Leave</option>
-                    </select>
-                    <input type="text" id="reason" placeholder="Reason (optional)">
-                </div>
-                <div class="form-row">
-                    <div><small>Start Date</small><input type="date" id="startDate" required></div>
-                    <div><small>End Date</small><input type="date" id="endDate" required></div>
-                </div>
-                <button onclick="submitLeave()">Submit Leave Request</button>
-            </div>
-        </div>
-        <div class="card" style="margin-bottom: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <h2 style="margin: 0;">Daily Attendance (Check-In / Check-Out)</h2>
-                <div style="display: flex; gap: 10px;">
-                    <button onclick="doAttendance('check-in')"
-                        style="background: #16a34a; width: auto; padding: 8px 18px;">Check In</button>
-                    <button onclick="doAttendance('check-out')"
-                        style="background: #ea580c; width: auto; padding: 8px 18px;">Check Out</button>
-                </div>
-            </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Check In</th>
-                        <th>Check Out</th>
-                        <th>Worked Hours</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody id="attTable"></tbody>
-            </table>
-        </div>
-
-        <div class="card">
-            <h2>My Leave Requests History</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Type</th>
-                        <th>From</th>
-                        <th>To</th>
-                        <th>Days</th>
-                        <th>Reason</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody id="leavesTable"></tbody>
-            </table>
+            <button onclick="submitLeave()">Submit Leave Request</button>
         </div>
     </div>
 
-    <script>
-        async function loadPayslips() {
-            const res = await fetch(`${basePath}/api/payroll/employee/${currentUser.empId}`);
-            if (!res.ok) return;
-            const list = await res.json();
-            document.getElementById('payslipsTable').innerHTML = list.map(p => {
-                const totalDed = (Number(p.unpaidLeaveDeduction || 0) + Number(p.lateDeduction || 0)).toFixed(2);
-                return `
-                <tr>
-                    <td><strong>${p.payPeriod}</strong></td>
-                    <td>${p.basicSalary} EGP</td>
-                    <td>+${p.allowances} EGP</td>
-                    <td style="color:#dc2626">-${totalDed} EGP</td>
-                    <td style="color:#dc2626">-${p.taxAndInsurance} EGP</td>
-                    <td style="color:#16a34a"><strong>${p.netSalary} EGP</strong></td>
-                </tr>
-            `;
-            }).join('') || '<tr><td colspan="6">No published payslips yet.</td></tr>';
-            await loadData();
-        }
-        const basePath = window.location.pathname.startsWith('/hr-system') ? '/hr-system' : '';
-        const rawUser = sessionStorage.getItem('hrUser');
-        if (!rawUser) window.location.href = `${basePath}/login.html`;
-        const currentUser = JSON.parse(rawUser);
-        document.getElementById('userInfo').innerText = currentUser.fullName;
+    <!-- 2. Daily Attendance -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="margin: 0;">3. Daily Attendance (Check-In / Check-Out)</h2>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="doAttendance('check-in')" style="background: #16a34a; width: auto; padding: 8px 16px;">Check In</button>
+                <button onclick="doAttendance('check-out')" style="background: #ea580c; width: auto; padding: 8px 16px;">Check Out</button>
+            </div>
+        </div>
+        <table>
+            <thead><tr><th>Date</th><th>Check In</th><th>Check Out</th><th>Worked Hours</th><th>Status</th></tr></thead>
+            <tbody id="attTable"></tbody>
+        </table>
+    </div>
 
-        async function logout() {
-            await fetch(`${basePath}/api/auth/logout`, { method: 'POST' });
-            sessionStorage.removeItem('hrUser');
-            window.location.href = `${basePath}/login.html`;
-        }
+    <!-- 3. Published Payslips -->
+    <div class="card">
+        <h2>4. My Published Payslips</h2>
+        <table>
+            <thead><tr><th>Month</th><th>Basic</th><th>Allowances (+15%)</th><th>Deductions</th><th>Tax & Ins.</th><th>Net Salary</th></tr></thead>
+            <tbody id="payslipsTable"></tbody>
+        </table>
+    </div>
 
-        async function loadData() {
-            // 1. Profile
-            const profRes = await fetch(`${basePath}/api/hr/employees/${currentUser.empId}`, {
-                headers: { 'X-User-Role': currentUser.role, 'X-Username': currentUser.username }
-            });
-            if (profRes.status === 401) { logout(); return; }
-            if (profRes.ok) {
-                const emp = await profRes.json();
-                document.getElementById('profileDetails').innerHTML = `
+    <!-- 4. Performance Goals & Resignation -->
+    <div class="grid-2">
+        <div class="card" style="margin-bottom:0">
+            <h2>5. My Performance Goals</h2>
+            <table>
+                <thead><tr><th>Cycle</th><th>Goal</th><th>Rating</th><th>Action</th></tr></thead>
+                <tbody id="myGoalsTable"></tbody>
+            </table>
+        </div>
+
+        <div class="card" style="margin-bottom:0">
+            <h2>6. Offboarding / Resignation</h2>
+            <input type="text" id="exitReason" placeholder="Reason for resignation" style="margin-bottom:10px;">
+            <div style="margin-bottom:10px;"><small>Last Working Day</small><input type="date" id="lastWorkingDay"></div>
+            <button style="background:#dc2626" onclick="submitExit()">Submit Resignation</button>
+        </div>
+    </div>
+
+    <!-- 5. Leave History -->
+    <div class="card" style="margin-top:20px">
+        <h2>7. My Leave Requests History</h2>
+        <table>
+            <thead><tr><th>ID</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th></tr></thead>
+            <tbody id="leavesTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const basePath = window.location.pathname.startsWith('/hr-system') ? '/hr-system' : '';
+    const rawUser = sessionStorage.getItem('hrUser');
+    if (!rawUser) window.location.href = `${basePath}/login.html`;
+    const currentUser = JSON.parse(rawUser);
+    document.getElementById('userInfo').innerText = currentUser.fullName;
+
+    const authHeaders = { 'Content-Type': 'application/json', 'X-User-Role': currentUser.role, 'X-Username': currentUser.username };
+
+    async function logout() {
+        await fetch(`${basePath}/api/auth/logout`, { method: 'POST' });
+        sessionStorage.removeItem('hrUser');
+        window.location.href = `${basePath}/login.html`;
+    }
+
+    async function loadData() {
+        const profRes = await fetch(`${basePath}/api/hr/employees/${currentUser.empId}`, { headers: authHeaders });
+        if (profRes.status === 401) { logout(); return; }
+        if (profRes.ok) {
+            const emp = await profRes.json();
+            document.getElementById('profileDetails').innerHTML = `
                 <p style="margin:4px 0"><strong>Title:</strong> ${emp.jobTitle} (${emp.department ? emp.department.name : '-'})</p>
                 <p style="margin:4px 0"><strong>Basic Salary:</strong> ${emp.salary} EGP</p>
             `;
-            }
-
-            // 2. Leave Balance
-            const balRes = await fetch(`${basePath}/api/leaves/balance/${currentUser.empId}`);
-            if (balRes.ok) {
-                const bal = await balRes.json();
-                document.getElementById('annualBal').innerText = bal.annualDays;
-                document.getElementById('sickBal').innerText = bal.sickDays;
-            }
-
-            // 3. Leave History
-            const histRes = await fetch(`${basePath}/api/leaves/employee/${currentUser.empId}`);
-            if (histRes.ok) {
-                const list = await histRes.json();
-                document.getElementById('leavesTable').innerHTML = list.map(l => `
-                <tr>
-                    <td>#${l.id}</td>
-                    <td>${l.leaveType}</td>
-                    <td>${l.startDate}</td>
-                    <td>${l.endDate}</td>
-                    <td><strong>${l.daysCount}</strong></td>
-                    <td>${l.reason || '-'}</td>
-                    <td class="status-${l.status}">${l.status}</td>
-                </tr>
-            `).join('') || '<tr><td colspan="7">No leave requests submitted yet.</td></tr>';
-            }
-
-
-            await loadAttendance();
         }
 
-
-        async function submitLeave() {
-            const payload = {
-                empId: currentUser.empId,
-                leaveType: document.getElementById('leaveType').value,
-                startDate: document.getElementById('startDate').value,
-                endDate: document.getElementById('endDate').value,
-                reason: document.getElementById('reason').value
-            };
-            if (!payload.startDate || !payload.endDate) {
-                alert('Please select start and end dates.');
-                return;
-            }
-
-            const res = await fetch(`${basePath}/api/leaves/request`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-
-            if (res.ok) {
-                alert('Leave request submitted and sent to your Line Manager!');
-                document.getElementById('reason').value = '';
-                loadData();
-            } else {
-                const err = await res.json();
-                alert(err.error || 'Failed to submit request');
-            }
+        const balRes = await fetch(`${basePath}/api/leaves/balance/${currentUser.empId}`);
+        if (balRes.ok) {
+            const bal = await balRes.json();
+            document.getElementById('annualBal').innerText = bal.annualDays;
+            document.getElementById('sickBal').innerText = bal.sickDays;
         }
-        async function loadAttendance() {
-            const res = await fetch(`${basePath}/api/attendance/employee/${currentUser.empId}`);
-            if (!res.ok) return;
-            const list = await res.json();
-            document.getElementById('attTable').innerHTML = list.map(a => `
+
+        const histRes = await fetch(`${basePath}/api/leaves/employee/${currentUser.empId}`);
+        if (histRes.ok) {
+            const list = await histRes.json();
+            document.getElementById('leavesTable').innerHTML = list.map(l => `
+                <tr><td>#${l.id}</td><td>${l.leaveType}</td><td>${l.startDate}</td><td>${l.endDate}</td><td><strong>${l.daysCount}</strong></td><td>${l.reason || '-'}</td><td class="status-${l.status}">${l.status}</td></tr>
+            `).join('') || '<tr><td colspan="7">No leave requests yet.</td></tr>';
+        }
+
+        await loadAttendance();
+        await loadPayslips();
+        await loadMyGoals();
+    }
+
+    async function loadAttendance() {
+        const res = await fetch(`${basePath}/api/attendance/employee/${currentUser.empId}`);
+        if (!res.ok) return;
+        const list = await res.json();
+        document.getElementById('attTable').innerHTML = list.map(a => `
             <tr>
                 <td>${a.workDate}</td>
                 <td>${a.checkIn ? a.checkIn.split('T')[1].substring(0, 8) : '-'}</td>
@@ -361,20 +177,71 @@
                 <td><strong>${a.status}</strong></td>
             </tr>
         `).join('') || '<tr><td colspan="5">No attendance records yet.</td></tr>';
-        }
+    }
 
-        async function doAttendance(action) {
-            const res = await fetch(`${basePath}/api/attendance/${action}/${currentUser.empId}`, { method: 'POST' });
-            if (res.ok) {
-                loadAttendance();
-            } else {
-                const err = await res.json();
-                alert(err.error || 'Attendance action failed');
-            }
-        }
+    async function doAttendance(action) {
+        const res = await fetch(`${basePath}/api/attendance/${action}/${currentUser.empId}`, { method: 'POST' });
+        if (res.ok) loadAttendance(); else { const e = await res.json(); alert(e.error); }
+    }
 
-        loadData();
-    </script>
+    async function loadPayslips() {
+        const res = await fetch(`${basePath}/api/payroll/employee/${currentUser.empId}/payslips`);
+        if (!res.ok) return;
+        const list = await res.json();
+        document.getElementById('payslipsTable').innerHTML = list.map(p => {
+            const totalDed = (Number(p.unpaidLeaveDeduction || 0) + Number(p.lateDeduction || 0)).toFixed(2);
+            return `<tr><td><strong>${p.payPeriod}</strong></td><td>${p.basicSalary}</td><td>+${p.allowances}</td><td style="color:#dc2626">-${totalDed}</td><td style="color:#dc2626">-${p.taxAndInsurance}</td><td style="color:#16a34a"><strong>${p.netSalary} EGP</strong></td></tr>`;
+        }).join('') || '<tr><td colspan="6">No published payslips yet.</td></tr>';
+    }
+
+    async function loadMyGoals() {
+        const res = await fetch(`${basePath}/api/talent/goals/employee/${currentUser.empId}`);
+        if (!res.ok) return;
+        const list = await res.json();
+        document.getElementById('myGoalsTable').innerHTML = list.map(g => `
+            <tr>
+                <td>${g.reviewCycle}</td><td>${g.goalTitle}</td><td><strong>${g.managerRating || '-'}</strong></td>
+                <td>${g.status === 'IN_PROGRESS' ? `<button class="btn-sm" onclick="submitSelfReview(${g.id})">Self Review</button>` : g.status}</td>
+            </tr>
+        `).join('') || '<tr><td colspan="4">No goals assigned yet.</td></tr>';
+    }
+
+    async function submitSelfReview(goalId) {
+        const selfReview = prompt('Write your self-review for this goal:');
+        if (!selfReview) return;
+        const res = await fetch(`${basePath}/api/talent/goals/${goalId}/self-review`, {
+            method: 'POST', headers: authHeaders, body: JSON.stringify({ selfReview })
+        });
+        if (res.ok) loadMyGoals();
+    }
+
+    async function submitLeave() {
+        const payload = {
+            empId: currentUser.empId,
+            leaveType: document.getElementById('leaveType').value,
+            startDate: document.getElementById('startDate').value,
+            endDate: document.getElementById('endDate').value,
+            reason: document.getElementById('reason').value
+        };
+        if (!payload.startDate || !payload.endDate) { alert('Please select dates.'); return; }
+        const res = await fetch(`${basePath}/api/leaves/request`, { method: 'POST', headers: authHeaders, body: JSON.stringify(payload) });
+        if (res.ok) { alert('Leave request submitted!'); document.getElementById('reason').value = ''; loadData(); }
+        else { const e = await res.json(); alert(e.error); }
+    }
+
+    async function submitExit() {
+        const payload = {
+            empId: currentUser.empId,
+            reason: document.getElementById('exitReason').value,
+            lastWorkingDay: document.getElementById('lastWorkingDay').value
+        };
+        if (!payload.lastWorkingDay) { alert('Select last working day.'); return; }
+        if (!confirm('Are you sure you want to submit your resignation?')) return;
+        const res = await fetch(`${basePath}/api/talent/offboarding`, { method: 'POST', headers: authHeaders, body: JSON.stringify(payload) });
+        if (res.ok) { alert('Resignation submitted to HR for clearance.'); document.getElementById('exitReason').value = ''; }
+    }
+
+    loadData();
+</script>
 </body>
-
 </html>
