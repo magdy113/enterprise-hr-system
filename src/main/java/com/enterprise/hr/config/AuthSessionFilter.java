@@ -14,9 +14,19 @@ public class AuthSessionFilter implements Filter {
     @Override
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
             throws IOException, ServletException {
-
         HttpServletRequest request = (HttpServletRequest) req;
         HttpServletResponse response = (HttpServletResponse) res;
+
+        // منع المتصفح من عمل Cache لملفات الواجهة (HTML / JS) لضمان ظهور التحديثات
+        // فوراً
+        String uri = request.getRequestURI();
+        if (uri.endsWith(".html") || uri.endsWith(".js") || uri.equals("/") || uri.endsWith("/hr-system/")) {
+            response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+            response.setHeader("Pragma", "no-cache");
+            response.setDateHeader("Expires", 0);
+        }
+
+        
 
         String contextPath = request.getContextPath(); // بيجيب "" لو على الروت أو "/hr-system"
         String path = request.getRequestURI();
@@ -43,7 +53,8 @@ public class AuthSessionFilter implements Filter {
             }
 
             // حماية الصفحات حسب الدور
-            if (path.endsWith("/hr-admin.html") && !role.equals("SYSTEM_ADMIN") && !role.equals("HR_OFFICER") && !role.equals("PAYROLL_FINANCE")) {
+            if (path.endsWith("/hr-admin.html") && !role.equals("SYSTEM_ADMIN") && !role.equals("HR_OFFICER")
+                    && !role.equals("PAYROLL_FINANCE")) {
                 response.sendRedirect(homePage);
                 return;
             }
