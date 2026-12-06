@@ -28,8 +28,8 @@ public class LeaveService {
     public LeaveBalance getBalance(Long empId) {
         try {
             return em.createQuery("SELECT b FROM LeaveBalance b WHERE b.empId = :empId", LeaveBalance.class)
-                     .setParameter("empId", empId)
-                     .getSingleResult();
+                    .setParameter("empId", empId)
+                    .getSingleResult();
         } catch (NoResultException e) {
             LeaveBalance newBal = new LeaveBalance();
             newBal.setEmpId(empId);
@@ -49,10 +49,12 @@ public class LeaveService {
         // 1. فحص الرصيد المتاح (Balance Check)
         LeaveBalance balance = getBalance(empId);
         if ("ANNUAL".equals(leaveType) && balance.getAnnualDays().compareTo(requestedDays) < 0) {
-            throw new IllegalArgumentException("Insufficient annual leave balance. Available: " + balance.getAnnualDays() + " days.");
+            throw new IllegalArgumentException(
+                    "Insufficient annual leave balance. Available: " + balance.getAnnualDays() + " days.");
         }
         if ("SICK".equals(leaveType) && balance.getSickDays().compareTo(requestedDays) < 0) {
-            throw new IllegalArgumentException("Insufficient sick leave balance. Available: " + balance.getSickDays() + " days.");
+            throw new IllegalArgumentException(
+                    "Insufficient sick leave balance. Available: " + balance.getSickDays() + " days.");
         }
 
         // 2. جلب المدير المباشر للموظف
@@ -84,26 +86,47 @@ public class LeaveService {
 
     public void finalizeLeaveDecision(Long leaveId, String decision) {
         LeaveRequest leave = em.find(LeaveRequest.class, leaveId);
-        if (leave == null) return;
+        if (leave == null) {
+            throw new IllegalArgumentException("Leave request not found for ID: " + leaveId);
+        }
+
+        // منع خصم الرصيد مرتين لو الطلب اتوافق عليه قبل كده
+        if ("APPROVED".equals(leave.getStatus())) {
+            return;
+        }
 
         leave.setStatus(decision);
         em.merge(leave);
 
-        // خصم الرصيد فقط في حالة الموافقة
         if ("APPROVED".equals(decision)) {
+            // التأكد من وجود سجل رصيد للموظف أولاً
             LeaveBalance balance = getBalance(leave.getEmpId());
-            if ("ANNUAL".equals(leave.getLeaveType())) {
-                balance.setAnnualDays(balance.getAnnualDays().subtract(leave.getDaysCount()));
-            } else if ("SICK".equals(leave.getLeaveType())) {
-                balance.setSickDays(balance.getSickDays().subtract(leave.getDaysCount()));
+
+            if ("ANNUAL".equalsIgnoreCase(leave.getLeaveType())) {
+                BigDecimal updatedAnnual = balance.getAnnualDays().subtract(leave.getDaysCount());
+                em.createQuery("UPDATE LeaveBalance b SET b.annualDays = :val WHERE b.empId = :empId")
+                        .setParameter("val", updatedAnnual)
+                        .setParameter("empId", leave.getEmpId())
+                        .executeUpdate();
+            } else if ("SICK".equalsIgnoreCase(leave.getLeaveType())) {
+                BigDecimal updatedSick = balance.getSickDays().subtract(leave.getDaysCount());
+                em.createQuery("UPDATE LeaveBalance b SET b.sickDays = :val WHERE b.empId = :empId")
+                        .setParameter("val", updatedSick)
+                        .setParameter("empId", leave.getEmpId())
+                        .executeUpdate();
             }
-            em.merge(balance);
+
+            auditService.log("LEAVE_BALANCE", leave.getEmpId(), "DEDUCT", "SYSTEM",
+                    "Deducted " + leave.getDaysCount() + " days (" + leave.getLeaveType() + ") for Leave #" + leaveId);
         }
+        em.flush();
     }
 
     public List<LeaveRequest> getEmployeeLeaves(Long empId) {
-        return em.createQuery("SELECT l FROM LeaveRequest l WHERE l.empId = :empId ORDER BY l.createdAt DESC", LeaveRequest.class)
-                 .setParameter("empId", empId)
-                 .getResultList();
+        return em
+                .createQuery("SELECT l FROM LeaveRequest l WHERE l.empId = :empId ORDER BY l.createdAt DESC",
+                        LeaveRequest.class)
+                .setParameter("empId", empId)
+                .getResultList();
     }
 }

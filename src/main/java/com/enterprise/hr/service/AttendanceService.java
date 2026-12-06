@@ -25,6 +25,24 @@ public class AttendanceService {
 
     public AttendanceLog checkIn(Long empId) {
         LocalDate today = LocalDate.now();
+
+        // 1. فحص هل الموظف في إجازة معتمدة اليوم؟
+        List<com.enterprise.hr.entity.LeaveRequest> activeLeaves = em.createQuery(
+                "SELECT l FROM LeaveRequest l WHERE l.empId = :empId AND l.status = 'APPROVED' " +
+                "AND :today BETWEEN l.startDate AND l.endDate", com.enterprise.hr.entity.LeaveRequest.class)
+                .setParameter("empId", empId)
+                .setParameter("today", today)
+                .getResultList();
+
+        if (!activeLeaves.isEmpty()) {
+            com.enterprise.hr.entity.LeaveRequest leave = activeLeaves.get(0);
+            throw new IllegalStateException(
+                "Cannot check in: You are on approved " + leave.getLeaveType() +
+                " leave (" + leave.getStartDate() + " to " + leave.getEndDate() + ")."
+            );
+        }
+
+        // 2. فحص هل سجل حضور اليوم بالفعل؟
         AttendanceLog existing = findByEmpAndDate(empId, today);
         if (existing != null) {
             throw new IllegalStateException("You have already checked in today at " + existing.getCheckIn().toLocalTime().withNano(0));
@@ -36,7 +54,6 @@ public class AttendanceService {
         log.setWorkDate(today);
         log.setCheckIn(now);
 
-        // قاعدة التأخير: لو الحضور بعد 9:15 صباحاً يتعلم كـ LATE
         if (now.toLocalTime().isAfter(LocalTime.of(9, 15))) {
             log.setStatus("LATE");
             log.setNotes("Late arrival (after 09:15)");
@@ -77,6 +94,7 @@ public class AttendanceService {
                  .setMaxResults(30)
                  .getResultList();
     }
+    
 
     private AttendanceLog findByEmpAndDate(Long empId, LocalDate date) {
         try {
